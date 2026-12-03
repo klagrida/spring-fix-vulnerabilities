@@ -74,11 +74,16 @@ jobs:
         run: mvn -B -ntp -DskipTests package
 
       - name: Run the application
-        run: timeout 120 java -jar target/spring-fix-vulnerabilities-*.jar | tee app-output.log
+        # Tomcat keeps the app running: being stopped by timeout (exit 124) is the expected end, any other failure is not
+        run: |
+          timeout 60 java -jar target/spring-fix-vulnerabilities-*.jar > app-output.log || test $? -eq 124
+          cat app-output.log
 
       - name: Verify console, file and database logging
         run: |
           set -euo pipefail
+          echo "--- the packaged JAR runs the overridden Tomcat (tomcat.version in pom.xml)"
+          grep "Starting Servlet engine: \[Apache Tomcat/11.0.29\]" app-output.log
           echo "--- console output contains INFO from the app"
           grep -E "INFO .*CustomerService .*Registered customer" app-output.log
           echo "--- rolling file appender wrote logs/app.log"
