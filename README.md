@@ -8,7 +8,7 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 
 ## Stack
 
-- Spring Boot **4.2.0**, Java **17+**
+- Spring Boot **4.2.0**, Java **21+** (Hive 4.2 is compiled for Java 21)
 - Spring MVC on embedded **Tomcat 11.0.29**: Boot 4.2.0 ships 11.0.27, flagged by Sonatype, so `pom.xml` overrides
   `tomcat.version`. Remove the override once Boot ships Tomcat ≥ 11.0.29, or it would downgrade Tomcat.
 - SLF4J 2 → `log4j-slf4j2-impl` → **Log4j 2.26.1**, configured in `log4j2-spring.xml`
@@ -41,8 +41,8 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 mvn verify
 ```
 
-12 tests run against a **real PostgreSQL** (zonky embedded-postgres binaries, no Docker needed). Requires JDK 17+
-(tested on 17, 21, 25).
+13 tests run against a **real PostgreSQL** (zonky embedded-postgres binaries, no Docker needed). Requires JDK 21+
+(tested on 21 and 25).
 
 ## Run
 
@@ -60,7 +60,7 @@ The demo runner logs its lines, then Tomcat keeps the app running on port 8080: 
 
 `.github/workflows/ci.yml`:
 
-- **test** – `mvn verify` on Java 17, 21 and 25 (embedded PostgreSQL).
-- **smoke** – runs the JAR on Java 17 for 60 s against a `postgres:17` service container and checks that it runs
+- **test** – `mvn verify` on Java 21 and 25 (embedded PostgreSQL).
+- **smoke** – runs the JAR on Java 21 for 60 s against a `postgres:17` service container and checks that it runs
   Tomcat 11.0.29, the console output,
   `logs/app.log` and the rows written to `app_log`.

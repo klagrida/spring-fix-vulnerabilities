@@ -19,7 +19,8 @@
     <description>Spring Boot 4 + Spring Data JPA + PostgreSQL, logging with SLF4J over Log4j 2</description>
 
     <properties>
-        <java.version>17</java.version>
+        <!-- 21: Hive 4.2 is compiled for Java 21 (class file version 65) -->
+        <java.version>21</java.version>
         <embedded-postgres.version>2.2.3</embedded-postgres.version>
         <!-- Boot 4.2.0 ships Tomcat 11.0.27, flagged by Sonatype: 11.0.29 is the fix.
              Remove once Boot ships Tomcat >= 11.0.29, or this pin would downgrade it. -->
