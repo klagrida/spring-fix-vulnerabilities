@@ -39,13 +39,17 @@
         <dependencies>
             <dependency>
                 <groupId>org.apache.hive</groupId>
-                <artifactId>hive-cli</artifactId>
-                <version>${hive.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.hive</groupId>
                 <artifactId>hive-service</artifactId>
                 <version>${hive.version}</version>
+                <!-- JSP for HiveServer2's web UI: Jetty 9 + Tomcat 8.5 Jasper copies. It registers itself as
+                     Tomcat's JULI logger and Tomcat 11 then fails to start. Excluded here, so on every path
+                     (hive-cli, hive-hcatalog-core). -->
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.eclipse.jetty</groupId>
+                        <artifactId>apache-jsp</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.apache.hive</groupId>
@@ -232,6 +236,11 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>org.apache.hive</groupId>
+            <artifactId>hive-cli</artifactId>
+            <version>${hive.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.apache.hive.hcatalog</groupId>
             <artifactId>hive-hcatalog-core</artifactId>
             <version>${hcatalog.version}</version>
@@ -248,12 +257,6 @@
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-log4j12</artifactId>
-                </exclusion>
-                <!-- JSP for HiveServer2's web UI (via hive-service): Jetty 9 + Tomcat 8.5 Jasper copies.
-                     It registers itself as Tomcat's JULI logger and Tomcat 11 then fails to start. -->
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>apache-jsp</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
