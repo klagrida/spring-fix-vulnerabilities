@@ -14,7 +14,8 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 - SLF4J 2 → `log4j-slf4j2-impl` → **Log4j 2.26.1**, configured in `log4j2-spring.xml`
 - Spring Data JPA + Hibernate 7 on PostgreSQL, schema managed by Flyway (`src/main/resources/db/migration`)
 - Lombok
-- Big-data stack, latest releases: Hadoop **3.5.0** (`hadoop-client`), Hive **4.2.1** (`hive-jdbc`,
+- Big-data stack, latest releases: Hadoop **3.5.0** (`hadoop-client`; the Hadoop jars that Hive and Oozie bring at
+  older versions are pinned to 3.5.0 in `dependencyManagement`), Hive **4.2.1** (`hive-jdbc`,
   `hive-metastore`, `hive-exec`; `hive-hcatalog-core` **4.2.0**, the latest published, with its Hive jars pinned to
   4.2.1 in `dependencyManagement`), Oozie **5.2.1** (`oozie-client`), Spark **4.3.0** (`spark-core`/`spark-sql`,
   Scala 2.13). Their logging backends are excluded (reload4j, `slf4j-reload4j`, `log4j-slf4j-impl`,
