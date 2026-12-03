@@ -8,6 +8,7 @@ Compile errors met in the real project after the upgrade, and how each one was f
 | `cannot access org.apache.hadoop.hive.conf.HiveConf` … `class file has wrong version 65.0, should be 61.0` | Hive 4.2.x is compiled for Java 21 | [Java 21](#1-hiveconf-class-file-has-wrong-version-650) |
 | `package org.apache.commons.dbcp does not exist` | Hive 4 replaced Commons DBCP 1 with DBCP2 | [DBCP2](#2-package-orgapachecommonsdbcp-does-not-exist) |
 | `method compact2 in interface IMetaStoreClient cannot be applied to given types` | Hive 4 takes a `CompactionRequest` | [CompactionRequest](#3-imetastoreclientcompact2-cannot-be-applied-to-given-types) |
+| `package org.jboss.netty.handler.codec.http does not exist` (`HttpResponseStatus`) | Hadoop 3.4+ no longer brings Netty 3 | [JDK constant](#4-orgjbossnettyhttpresponsestatus-does-not-exist) |
 
 ## 1. HiveConf: class file has wrong version 65.0
 
@@ -91,11 +92,36 @@ CompactionResponse response = client.compact2(request);
 Expect more of this kind: Hive 4 replaced many multi-argument metastore methods with request objects. Check the new
 signature with `javap -cp <hive-standalone-metastore-client jar> org.apache.hadoop.hive.metastore.IMetaStoreClient`.
 
+## 4. org.jboss.netty...HttpResponseStatus does not exist
+
+`org.jboss.netty` is **Netty 3** (end of life since 2016). It came transitively with Hadoop: Hadoop 3.3.6 still
+declared `netty3.version` 3.10.6.Final, Hadoop 3.4.1 and 3.5.0 no longer do.
+
+The code only used `HttpResponseStatus.OK.getCode()` to compare with a response code. That needs no Netty at all:
+
+```java
+// before (Netty 3, gone with Hadoop 3.4+)
+import org.jboss.netty.handler.codec.http.HttpResponseStatus;
+if (responseCode == HttpResponseStatus.OK.getCode()) { ... }
+
+// after: JDK constant, no dependency (preferred)
+import java.net.HttpURLConnection;
+if (responseCode == HttpURLConnection.HTTP_OK) { ... }
+
+// or Spring (spring-web is already there through starter-web)
+import org.springframework.http.HttpStatus;
+if (responseCode == HttpStatus.OK.value()) { ... }
+```
+
+Don't switch to Netty 4's `io.netty.handler.codec.http.HttpResponseStatus` for this: Netty 4 only arrives through
+Spark, so it would be one more transitive dependency to lose in a future upgrade.
+
 ## Before the next upgrade
 
 ```bash
 mvn dependency:analyze
 ```
 
-**"Used undeclared dependencies"** lists the libraries your code uses but only gets transitively, like DBCP 1 here.
+**"Used undeclared dependencies"** lists the libraries your code uses but only gets transitively, like DBCP 1 and
+Netty 3 here.
 Each one can disappear in an upgrade: declare the ones you keep.
