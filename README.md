@@ -14,6 +14,10 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 - SLF4J 2 → `log4j-slf4j2-impl` → **Log4j 2.26.1**, configured in `log4j2-spring.xml`
 - Spring Data JPA + Hibernate 7 on PostgreSQL, schema managed by Flyway (`src/main/resources/db/migration`)
 - Lombok
+- Big-data stack, latest releases: Hadoop **3.5.0** (`hadoop-client`), Hive **4.2.1** (`hive-jdbc`,
+  `hive-metastore`, `hive-exec`), Oozie **5.2.1** (`oozie-client`), Spark **4.3.0** (`spark-core`/`spark-sql`,
+  Scala 2.13). Their logging backends are excluded (reload4j, `slf4j-reload4j`, `log4j-slf4j-impl`,
+  `slf4j-simple`); Hive's Log4j 1 API calls go to Log4j 2 through the `log4j-1.2-api` bridge.
 
 ## What's in it
 
@@ -24,7 +28,7 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
   - `DB` – custom `DatabaseLogAppender` (a Log4j 2 `@Plugin`): inserts events **that have an MDC `traceId`** into
     the `app_log` table and ignores the others (they are still in the file)
 - `DataSourceConnector` gives the appender Spring's `DataSource` once the app has started.
-- `maven-enforcer-plugin` fails the build if Log4j 1, reload4j, Logback, `spring-boot-starter-logging`, the SLF4J 1 API/binding, duplicate
+- `maven-enforcer-plugin` fails the build if Log4j 1, reload4j, Logback, `spring-boot-starter-logging`, the SLF4J 1 API/binding, another SLF4J provider, duplicate
   dependencies or diverging logging versions come back.
 
 ## Build & test

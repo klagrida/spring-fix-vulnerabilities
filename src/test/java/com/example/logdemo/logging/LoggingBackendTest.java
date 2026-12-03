@@ -49,10 +49,14 @@ class LoggingBackendTest extends PostgresIntegrationTest {
         assertThat(config.getLoggerConfig("com.example.logdemo").getLevel()).isEqualTo(Level.DEBUG);
     }
 
+    /**
+     * Hive calls the Log4j 1 API, so org.apache.log4j classes are present: they must come from Log4j 2's bridge
+     * (log4j-1.2-api, which sends the calls to Log4j 2), never from Log4j 1 or reload4j.
+     */
     @Test
-    void log4j1IsNotOnTheClasspath() {
-        assertThatThrownBy(() -> Class.forName("org.apache.log4j.AppenderSkeleton"))
-                .isInstanceOf(ClassNotFoundException.class);
+    void log4j1ApiIsOnlyTheLog4j2Bridge() throws Exception {
+        assertThat(Class.forName("org.apache.log4j.Logger").getProtectionDomain().getCodeSource().getLocation()
+                .getPath()).contains("log4j-1.2-api");
     }
 
     @Test

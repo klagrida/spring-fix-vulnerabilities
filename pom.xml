@@ -24,6 +24,12 @@
         <!-- Boot 4.2.0 ships Tomcat 11.0.27, flagged by Sonatype: 11.0.29 is the fix.
              Remove once Boot ships Tomcat >= 11.0.29, or this pin would downgrade it. -->
         <tomcat.version>11.0.29</tomcat.version>
+        <!-- big-data stack, latest releases -->
+        <hadoop.version>3.5.0</hadoop.version>
+        <hive.version>4.2.1</hive.version>
+        <oozie.version>5.2.1</oozie.version>
+        <spark.version>4.3.0</spark.version>
+        <scala.binary.version>2.13</scala.binary.version>
     </properties>
 
     <dependencies>
@@ -79,6 +85,80 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Big-data stack: clients and server-side jars -->
+        <dependency>
+            <groupId>org.apache.hadoop</groupId>
+            <artifactId>hadoop-client</artifactId>
+            <version>${hadoop.version}</version>
+            <!-- Hadoop logs through reload4j (Log4j 1 fork): we log through Log4j 2 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>ch.qos.reload4j</groupId>
+                    <artifactId>reload4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-reload4j</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.hive</groupId>
+            <artifactId>hive-jdbc</artifactId>
+            <version>${hive.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.hive</groupId>
+            <artifactId>hive-metastore</artifactId>
+            <version>${hive.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.hive</groupId>
+            <artifactId>hive-exec</artifactId>
+            <version>${hive.version}</version>
+            <!-- SLF4J 1.x binding: we use log4j-slf4j2-impl -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.oozie</groupId>
+            <artifactId>oozie-client</artifactId>
+            <version>${oozie.version}</version>
+            <!-- second SLF4J provider: it wins over log4j-slf4j2-impl and the app's logs bypass Log4j 2 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.spark</groupId>
+            <artifactId>spark-core_${scala.binary.version}</artifactId>
+            <version>${spark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.spark</groupId>
+            <artifactId>spark-sql_${scala.binary.version}</artifactId>
+            <version>${spark.version}</version>
         </dependency>
 
         <!-- Logging: SLF4J API -> log4j-slf4j-impl -> Log4j 2 (version managed by Boot: log4j2.version) -->
@@ -187,6 +267,10 @@
                                         <exclude>org.apache.logging.log4j:log4j-slf4j-impl</exclude>
                                         <!-- Boot's default logging starter (Logback): every starter must exclude it -->
                                         <exclude>org.springframework.boot:spring-boot-starter-logging</exclude>
+                                        <!-- other SLF4J 2 providers: SLF4J picks one of them over log4j-slf4j2-impl -->
+                                        <exclude>org.slf4j:slf4j-simple</exclude>
+                                        <exclude>org.slf4j:slf4j-jdk14</exclude>
+                                        <exclude>org.slf4j:slf4j-nop</exclude>
                                     </excludes>
                                 </bannedDependencies>
                                 <!-- one version per logging artifact in the whole tree -->
