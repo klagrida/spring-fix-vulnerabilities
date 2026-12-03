@@ -27,10 +27,44 @@
         <!-- big-data stack, latest releases -->
         <hadoop.version>3.5.0</hadoop.version>
         <hive.version>4.2.1</hive.version>
+        <!-- HCatalog has no 4.2.1 release: its Hive dependencies are pinned to hive.version in dependencyManagement -->
+        <hcatalog.version>4.2.0</hcatalog.version>
         <oozie.version>5.2.1</oozie.version>
         <spark.version>4.3.0</spark.version>
         <scala.binary.version>2.13</scala.binary.version>
     </properties>
+
+    <!-- hive-hcatalog-core 4.2.0 asks for these Hive jars at 4.2.0: keep all of Hive on hive.version -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.apache.hive</groupId>
+                <artifactId>hive-cli</artifactId>
+                <version>${hive.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.hive</groupId>
+                <artifactId>hive-service</artifactId>
+                <version>${hive.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.hive</groupId>
+                <artifactId>hive-llap-server</artifactId>
+                <version>${hive.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.hive</groupId>
+                <artifactId>hive-llap-common</artifactId>
+                <version>${hive.version}</version>
+                <classifier>tests</classifier>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.hive</groupId>
+                <artifactId>hive-hplsql</artifactId>
+                <version>${hive.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- Boot defaults to Logback: exclude it from every starter -->
@@ -135,6 +169,32 @@
                 <exclusion>
                     <groupId>org.apache.logging.log4j</groupId>
                     <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.hive.hcatalog</groupId>
+            <artifactId>hive-hcatalog-core</artifactId>
+            <version>${hcatalog.version}</version>
+            <!-- Log4j 1 fork and its SLF4J bindings (via hadoop-hdfs): we log through Log4j 2 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>ch.qos.reload4j</groupId>
+                    <artifactId>reload4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-reload4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+                <!-- JSP for HiveServer2's web UI (via hive-service): Jetty 9 + Tomcat 8.5 Jasper copies.
+                     It registers itself as Tomcat's JULI logger and Tomcat 11 then fails to start. -->
+                <exclusion>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>apache-jsp</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -271,6 +331,9 @@
                                         <exclude>org.slf4j:slf4j-simple</exclude>
                                         <exclude>org.slf4j:slf4j-jdk14</exclude>
                                         <exclude>org.slf4j:slf4j-nop</exclude>
+                                        <!-- Jetty 9 JSP / Tomcat 8.5 Jasper: hijacks Tomcat's JULI logging, Tomcat won't start -->
+                                        <exclude>org.eclipse.jetty:apache-jsp</exclude>
+                                        <exclude>org.mortbay.jasper:*</exclude>
                                     </excludes>
                                 </bannedDependencies>
                                 <!-- one version per logging artifact in the whole tree -->

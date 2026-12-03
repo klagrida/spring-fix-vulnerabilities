@@ -15,9 +15,12 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 - Spring Data JPA + Hibernate 7 on PostgreSQL, schema managed by Flyway (`src/main/resources/db/migration`)
 - Lombok
 - Big-data stack, latest releases: Hadoop **3.5.0** (`hadoop-client`), Hive **4.2.1** (`hive-jdbc`,
-  `hive-metastore`, `hive-exec`), Oozie **5.2.1** (`oozie-client`), Spark **4.3.0** (`spark-core`/`spark-sql`,
+  `hive-metastore`, `hive-exec`; `hive-hcatalog-core` **4.2.0**, the latest published, with its Hive jars pinned to
+  4.2.1 in `dependencyManagement`), Oozie **5.2.1** (`oozie-client`), Spark **4.3.0** (`spark-core`/`spark-sql`,
   Scala 2.13). Their logging backends are excluded (reload4j, `slf4j-reload4j`, `log4j-slf4j-impl`,
-  `slf4j-simple`); Hive's Log4j 1 API calls go to Log4j 2 through the `log4j-1.2-api` bridge.
+  `slf4j-simple`); Hive's Log4j 1 API calls go to Log4j 2 through the `log4j-1.2-api` bridge. Jetty 9's
+  `apache-jsp` (HiveServer2 web UI) is excluded and banned: it takes over Tomcat's JULI logging and Tomcat fails
+  to start.
 
 ## What's in it
 
