@@ -44,6 +44,9 @@ mvn verify
 13 tests run against a **real PostgreSQL** (zonky embedded-postgres binaries, no Docker needed). Requires JDK 21+
 (tested on 21 and 25).
 
+`mvn verify` also runs `spotless:check` (Spotless 3.12.0: unused imports, import order, trailing whitespace, final
+newline, sorted POM). On a violation, run `mvn spotless:apply`.
+
 ## Run
 
 Needs a PostgreSQL database (defaults: `localhost:5432/logdemo`, user/password `logdemo`):

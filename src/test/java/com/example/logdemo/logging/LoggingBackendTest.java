@@ -3,6 +3,7 @@ package com.example.logdemo.logging;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.example.logdemo.support.PostgresIntegrationTest;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LoggerContext;
@@ -14,8 +15,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.logging.log4j2.Log4J2LoggingSystem;
-
-import com.example.logdemo.support.PostgresIntegrationTest;
 
 /**
  * Guards which logging backend is actually wired up. A Spring test because log4j2-spring.xml is loaded by

@@ -1,17 +1,14 @@
 package com.example.logdemo;
 
+import com.example.logdemo.customer.CustomerService;
+import com.example.logdemo.customer.DuplicateCustomerException;
 import java.util.UUID;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
-
-import com.example.logdemo.customer.CustomerService;
-import com.example.logdemo.customer.DuplicateCustomerException;
-
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Registers a few customers on startup (including one duplicate) so that running the JAR

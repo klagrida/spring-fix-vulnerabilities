@@ -2,13 +2,13 @@ package com.example.logdemo.logging;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.logdemo.support.PostgresIntegrationTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
 import java.util.UUID;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.apache.logging.log4j.core.config.Configuration;
@@ -21,8 +21,6 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import com.example.logdemo.support.PostgresIntegrationTest;
 
 /** Logs through the SLF4J API, exactly like application code, and checks what lands in PostgreSQL. */
 class DatabaseLogAppenderIntegrationTest extends PostgresIntegrationTest {
