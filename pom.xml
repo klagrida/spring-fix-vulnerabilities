@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.example</groupId>
-    <artifactId>log4j-migration-demo</artifactId>
+    <artifactId>spring-fix-vulnerabilities</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <name>log4j-migration-demo</name>
+    <name>spring-fix-vulnerabilities</name>
     <description>Spring Boot 4 + Spring Data JPA + PostgreSQL, logging with SLF4J over Log4j 2</description>
 
     <properties>

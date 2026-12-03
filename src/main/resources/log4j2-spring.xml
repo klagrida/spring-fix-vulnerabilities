@@ -2,7 +2,7 @@
 <!--
   Log4j 2 configuration, loaded by Spring Boot's Log4J2LoggingSystem (the "-spring" suffix means Boot loads it
   once the Spring Environment is ready, instead of Log4j loading it on its own at class-load time).
-  Migrated from log4j.properties - see docs/migration-guide.md for the line-by-line mapping.
+  Migrated from log4j.properties - see https://github.com/klagrida/log4j-migration/blob/boot4-upgrade/docs/migration-guide.md for the line-by-line mapping.
 -->
 <Configuration status="WARN">
     <Properties>

@@ -23,7 +23,7 @@ import org.apache.logging.log4j.core.config.plugins.PluginFactory;
  * Events without the id are ignored here; the FILE appender still logs them.
  *
  * <p>Declared in log4j2-spring.xml as {@code <DatabaseLog name="DB" idKey="traceId"/>}.
- * Migrated from a Log4j 1 {@code AppenderSkeleton}: see docs/migration-guide.md.
+ * Migrated from a Log4j 1 {@code AppenderSkeleton}: see https://github.com/klagrida/log4j-migration/blob/boot4-upgrade/docs/migration-guide.md
  */
 @Plugin(name = "DatabaseLog", category = Core.CATEGORY_NAME, elementType = Appender.ELEMENT_TYPE)
 public final class DatabaseLogAppender extends AbstractAppender {

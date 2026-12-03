@@ -74,7 +74,7 @@ jobs:
         run: mvn -B -ntp -DskipTests package
 
       - name: Run the application
-        run: timeout 120 java -jar target/log4j-migration-demo-*.jar | tee app-output.log
+        run: timeout 120 java -jar target/spring-fix-vulnerabilities-*.jar | tee app-output.log
 
       - name: Verify console, file and database logging
         run: |
