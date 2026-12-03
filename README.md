@@ -8,8 +8,8 @@ documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4)
 
 📖 Notes from fixing the real project:
 
-- [Code migration](docs/code-migration.md): compile errors after Hive 3 → 4.2 / Java 21 (`HiveConf` class version,
-  DBCP → DBCP2, `IMetaStoreClient.compact2`, Netty 3 `HttpResponseStatus`) and their fixes.
+- [Code migration](docs/code-migration.md): compile and runtime errors after Hive 3 → 4.2 / Java 21 (`HiveConf` class version,
+  DBCP → DBCP2, `IMetaStoreClient.compact2`, Netty 3 `HttpResponseStatus`), the Jetty `NoClassDefFoundError` at startup, and their fixes.
 - [Dependency fixes](docs/dependencies.md): what `pom.xml` overrides, pins, excludes and bans, and how to decide on a
   Sonatype finding.
 

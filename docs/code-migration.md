@@ -1,7 +1,7 @@
 # Code migration: Hive 3 → Hive 4.2, Java 17 → 21
 
-Compile errors met in the real project after the upgrade, and how each one was fixed. Signatures were checked with
-`javap` against the real jars (Hive 3.1.3 vs 4.2.1).
+Compile and runtime errors met in the real project after the upgrade, and how each one was fixed. Signatures were
+checked with `javap` against the real jars (Hive 3.1.3 vs 4.2.1).
 
 | Error | Cause | Fix |
 |---|---|---|
@@ -9,6 +9,7 @@ Compile errors met in the real project after the upgrade, and how each one was f
 | `package org.apache.commons.dbcp does not exist` | Hive 4 replaced Commons DBCP 1 with DBCP2 | [DBCP2](#2-package-orgapachecommonsdbcp-does-not-exist) |
 | `method compact2 in interface IMetaStoreClient cannot be applied to given types` | Hive 4 takes a `CompactionRequest` | [CompactionRequest](#3-imetastoreclientcompact2-cannot-be-applied-to-given-types) |
 | `package org.jboss.netty.handler.codec.http does not exist` (`HttpResponseStatus`) | Hadoop 3.4+ no longer brings Netty 3 | [JDK constant](#4-orgjbossnettyhttpresponsestatus-does-not-exist) |
+| At startup: `Unable to start web server` … `NoClassDefFoundError: org/eclipse/jetty/util/log/Log` | Jetty 9's `apache-jsp` (via `hive-service`) takes over Tomcat's logging | [Exclude apache-jsp](#5-at-startup-noclassdeffounderror-orgeclipsejettyutilloglog) |
 
 ## 1. HiveConf: class file has wrong version 65.0
 
@@ -115,6 +116,64 @@ if (responseCode == HttpStatus.OK.value()) { ... }
 
 Don't switch to Netty 4's `io.netty.handler.codec.http.HttpResponseStatus` for this: Netty 4 only arrives through
 Spark, so it would be one more transitive dependency to lose in a future upgrade.
+
+## 5. At startup: NoClassDefFoundError org/eclipse/jetty/util/log/Log
+
+The build passes, but the app doesn't start:
+
+```
+ApplicationContextException: Unable to start web server
+Caused by: java.lang.ExceptionInInitializerError
+    at org.springframework.boot.tomcat.TomcatWebServerFactory.createTomcat
+Caused by: org.apache.juli.logging.LogConfigurationException: java.lang.reflect.InvocationTargetException
+    at org.apache.juli.logging.LogFactory.getInstance
+Caused by: java.lang.NoClassDefFoundError: org/eclipse/jetty/util/log/Log
+    at org.eclipse.jetty.apache.jsp.JuliLog.<init>
+```
+
+`hive-service` (via `hive-cli` or `hive-hcatalog-core`) brings `org.eclipse.jetty:apache-jsp` **9.4**, JSP support
+for HiveServer2's web UI, and under it `org.mortbay.jasper` 8.5 (copies of end-of-life Tomcat 8.5 code). `apache-jsp`
+registers itself (`META-INF/services`) as **Tomcat's JULI logger**. Tomcat 11 loads it at startup; it needs Jetty 9's
+`org.eclipse.jetty.util.log.Log`, but Spring Boot manages Jetty at **12**, where that class no longer exists.
+
+Tests don't catch it: they don't start Tomcat. Only running the packaged JAR does (the CI smoke test here).
+
+**Fix:** exclude it on the **managed `hive-service` entry**, so it applies on every path:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.hive</groupId>
+            <artifactId>hive-service</artifactId>
+            <version>${hive.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>apache-jsp</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+
+and ban it in the enforcer's `bannedDependencies`, in case another path brings it:
+
+```xml
+<exclude>org.eclipse.jetty:apache-jsp</exclude>
+<exclude>org.mortbay.jasper:*</exclude>
+```
+
+An exclusion on one direct dependency (e.g. only on `hive-hcatalog-core`) stops working as soon as another one, such
+as a direct `hive-cli`, becomes the nearest path to `hive-service`. If it still fails, find every path with:
+
+```bash
+mvn dependency:tree -Dincludes=org.eclipse.jetty:apache-jsp,org.mortbay.jasper
+```
+
+If the stack trace does **not** go through `JuliLog`, it is another cause, for example Hadoop or Hive code calling
+the Jetty 9 API at runtime with Boot's Jetty 12 on the classpath. See also [dependency fixes](dependencies.md#exclusions).
 
 ## Before the next upgrade
 
