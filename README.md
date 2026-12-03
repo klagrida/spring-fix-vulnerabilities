@@ -6,6 +6,13 @@ project, on a small Spring Boot app.
 It starts from the `boot4-upgrade` branch of [log4j-migration](https://github.com/klagrida/log4j-migration), which
 documents how the app got here (Log4j 1 → Log4j 2, then Spring Boot 2.7 → 4).
 
+📖 Notes from fixing the real project:
+
+- [Code migration](docs/code-migration.md): compile errors after Hive 3 → 4.2 / Java 21 (`HiveConf` class version,
+  DBCP → DBCP2, `IMetaStoreClient.compact2`) and their fixes.
+- [Dependency fixes](docs/dependencies.md): what `pom.xml` overrides, pins, excludes and bans, and how to decide on a
+  Sonatype finding.
+
 ## Stack
 
 - Spring Boot **4.2.0**, Java **21+** (Hive 4.2 is compiled for Java 21)
